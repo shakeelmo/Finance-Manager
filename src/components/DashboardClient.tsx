@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AppShell } from "@/components/AppShell";
 import { MetricCard, PageHeader, StatusPill } from "@/components/ui";
@@ -47,6 +48,7 @@ type DashboardData = typeof fallback & {
 };
 
 export function DashboardClient({ reportsMode = false }: { reportsMode?: boolean }) {
+  const router = useRouter();
   const [data, setData] = useState<DashboardData>(fallback);
   const [authHint, setAuthHint] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -59,13 +61,16 @@ export function DashboardClient({ reportsMode = false }: { reportsMode?: boolean
     queueMicrotask(() => setMounted(true));
     fetch(reportsMode ? "/api/reports" : "/api/dashboard")
       .then((response) => {
-        if (response.status === 401) setAuthHint(true);
+        if (response.status === 401) {
+          setAuthHint(true);
+          router.replace("/login");
+        }
         if (!response.ok) throw new Error("Dashboard fetch failed");
         return response.json();
       })
       .then((json) => setData(json))
       .catch(() => setData(fallback));
-  }, [reportsMode]);
+  }, [reportsMode, router]);
 
   const metrics = data.metrics;
   const expenseData = useMemo(
