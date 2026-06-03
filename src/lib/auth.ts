@@ -101,15 +101,15 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   }
 }
 
-export async function requireUser(permission?: Permission) {
+export async function getAuthenticatedUser(permission?: Permission): Promise<SessionUser | null> {
   const sessionUser = await getSessionUser();
 
   if (!sessionUser) {
-    throw new Error("UNAUTHENTICATED");
+    return null;
   }
 
   if (permission && !hasPermission(sessionUser.role, permission)) {
-    throw new Error("FORBIDDEN");
+    return null;
   }
 
   const user = await prisma.user.findFirst({
@@ -127,12 +127,22 @@ export async function requireUser(permission?: Permission) {
   });
 
   if (!user?.companyId) {
-    throw new Error("UNAUTHENTICATED");
+    return null;
   }
 
   if (permission && !hasPermission(user.role, permission)) {
-    throw new Error("FORBIDDEN");
+    return null;
   }
 
   return user as SessionUser;
+}
+
+export async function requireUser(permission?: Permission) {
+  const user = await getAuthenticatedUser(permission);
+
+  if (!user) {
+    throw new Error("UNAUTHENTICATED");
+  }
+
+  return user;
 }

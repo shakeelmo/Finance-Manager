@@ -1,7 +1,7 @@
-import { getSessionUser } from "@/lib/auth";
+import { getAuthenticatedUser } from "@/lib/auth";
 import { apiOk } from "@/lib/http";
 
 export async function GET() {
-  const user = await getSessionUser();
+  const user = await getAuthenticatedUser();
   return apiOk({ user });
 }

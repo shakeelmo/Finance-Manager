@@ -15,9 +15,19 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Smart Universe Finance Manager",
   description: "Saudi startup finance management for Smart Universe Com and IT",
+  metadataBase: new URL("https://app.smartuniit.com"),
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+  },
   icons: {
-    icon: "/smartuniit-logo.png",
-    apple: "/smartuniit-logo.png",
+    icon: [
+      { url: "/icon.png", type: "image/png" },
+      { url: "/smartuniit-logo.png", type: "image/png" },
+    ],
+    shortcut: "/icon.png",
+    apple: "/apple-icon.png",
   },
 };
 
