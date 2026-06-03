@@ -1,0 +1,11 @@
+export const paymentMethods = ["CASH", "BANK_TRANSFER", "CARD", "CHEQUE"];
+export const incomeTypes = ["OWNER_CAPITAL", "INVESTOR_FUNDING", "CUSTOMER_PAYMENT", "LOAN_RECEIVED", "REFUND_RECEIVED", "OTHER_INCOME"];
+export const expenseKinds = ["RENT", "SALARIES", "UTILITIES", "INTERNET", "MARKETING", "SOFTWARE_SUBSCRIPTIONS", "OFFICE_SUPPLIES", "TRAVEL", "GOVERNMENT_FEES", "BANK_CHARGES", "MISCELLANEOUS", "ADDITIONAL"];
+export const purchaseTypes = ["ASSET", "INVENTORY", "SERVICE", "EQUIPMENT"];
+export const paymentStatuses = ["UNPAID", "PARTIAL", "PAID", "OVERDUE"];
+export const approvalStatuses = ["DRAFT", "PENDING", "REVIEWED", "APPROVED", "REJECTED", "REVERSED"];
+export const investmentTypes = ["STOCKS", "DEPOSITS", "PROJECT_INVESTMENT", "EQUIPMENT", "OTHER"];
+export const riskLevels = ["LOW", "MEDIUM", "HIGH"];
+export const investmentStatuses = ["ACTIVE", "CLOSED", "LOSS", "PROFIT"];
+export const transactionTypes = ["OPENING_BALANCE", "INCOME", "EXPENSE", "PURCHASE", "ADDITIONAL_EXPENSE", "INVESTMENT", "INVOICE_PAYMENT", "VAT_PAYMENT", "VAT_REFUND", "REVERSAL"];
+export const categoryTypes = ["INCOME", "EXPENSE", "PURCHASE", "INVESTMENT"];
