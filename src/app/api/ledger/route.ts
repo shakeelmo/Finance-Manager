@@ -1,5 +1,6 @@
 import { AuditAction } from "@/generated/prisma/client";
 import { requireUser } from "@/lib/auth";
+import { asDecimal } from "@/lib/decimal";
 import { createReversal, writeAuditLog } from "@/lib/finance";
 import { apiOk, dateRangeFromSearchParams, handleRouteError, pageFromSearchParams, readJson } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
@@ -23,7 +24,11 @@ export async function GET(request: Request) {
       ...(date ? { date } : {}),
     };
 
-    const [items, total] = await Promise.all([
+    const [company, items, total] = await Promise.all([
+      prisma.company.findUnique({
+        where: { id: user.companyId },
+        select: { id: true, openingCapital: true, fiscalYearStart: true, currency: true },
+      }),
       prisma.transaction.findMany({
         where,
         include: { bankAccount: true, income: true, expense: true, purchase: true, investment: true, invoice: true, reversalOf: true },
@@ -34,7 +39,45 @@ export async function GET(request: Request) {
       prisma.transaction.count({ where }),
     ]);
 
-    return apiOk({ items, pagination: { page, pageSize, total } });
+    const openingCapital = asDecimal(company?.openingCapital);
+    const includeOpeningRow = total === 0 && openingCapital.greaterThan(0) && !type && !date && page === 1;
+    const openingRow = includeOpeningRow
+      ? [{
+          id: `opening-${user.companyId}`,
+          companyId: user.companyId,
+          createdById: null,
+          bankAccountId: null,
+          bankAccount: null,
+          incomeId: null,
+          income: null,
+          expenseId: null,
+          expense: null,
+          purchaseId: null,
+          purchase: null,
+          investmentId: null,
+          investment: null,
+          invoiceId: null,
+          invoice: null,
+          reversalOfId: null,
+          reversalOf: null,
+          type: "OPENING_BALANCE",
+          direction: "INFLOW",
+          date: company?.fiscalYearStart ?? new Date(),
+          description: "Opening capital balance",
+          amount: openingCapital.toFixed(2),
+          vatAmount: "0.00",
+          totalAmount: openingCapital.toFixed(2),
+          balanceAfter: openingCapital.toFixed(2),
+          paymentMethod: null,
+          referenceNumber: null,
+          status: "APPROVED",
+          notes: "Derived from company opening capital",
+          createdAt: company?.fiscalYearStart ?? new Date(),
+          updatedAt: company?.fiscalYearStart ?? new Date(),
+        }]
+      : [];
+
+    return apiOk({ items: [...openingRow, ...items], pagination: { page, pageSize, total: total + openingRow.length } });
   } catch (error) {
     return handleRouteError(error);
   }

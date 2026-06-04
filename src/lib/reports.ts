@@ -46,7 +46,13 @@ export async function getDashboardSummary(companyId: string) {
     }),
   ]);
 
-  const currentCashBalance = bankAccounts.reduce((total, account) => total.plus(account.currentBalance), asDecimal(0));
+  const bankCashBalance = bankAccounts.reduce((total, account) => total.plus(account.currentBalance), asDecimal(0));
+  const openingCapital = asDecimal(company?.openingCapital);
+  const hasPostedTransactions = transactions.length > 0;
+  const currentCashBalance =
+    hasPostedTransactions || !bankCashBalance.isZero()
+      ? bankCashBalance
+      : openingCapital;
   const totalIncome = asDecimal(incomeTotal._sum.amount);
   const totalExpenses = asDecimal(expenseTotal._sum.totalAmount);
   const totalPurchases = asDecimal(purchaseTotal._sum.totalAmount);
@@ -57,6 +63,17 @@ export async function getDashboardSummary(companyId: string) {
   const profitLoss = totalIncome.minus(totalExpenses).minus(totalPurchases);
 
   const monthlyMap = new Map<string, { month: string; inflow: number; outflow: number; closing: number }>();
+
+  if (!hasPostedTransactions && !openingCapital.isZero() && company?.fiscalYearStart) {
+    const month = company.fiscalYearStart.toISOString().slice(0, 7);
+    monthlyMap.set(month, {
+      month,
+      inflow: openingCapital.toNumber(),
+      outflow: 0,
+      closing: openingCapital.toNumber(),
+    });
+  }
+
   for (const transaction of transactions) {
     const month = transaction.date.toISOString().slice(0, 7);
     const item = monthlyMap.get(month) ?? { month, inflow: 0, outflow: 0, closing: 0 };
