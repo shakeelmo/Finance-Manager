@@ -44,10 +44,6 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const loggedIn = await hasValidSession(request);
 
-  if (pathname === "/login" && loggedIn) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
   if (isProtectedPath(pathname) && !loggedIn) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
