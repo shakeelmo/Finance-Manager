@@ -39,6 +39,8 @@ export default function CompanySetupPage() {
         if (data.company) {
           setCompany({
             ...data.company,
+            openingCapital: String(data.company.openingCapital ?? ""),
+            defaultVatRate: String(data.company.defaultVatRate ?? ""),
             fiscalYearStart: data.company.fiscalYearStart?.slice(0, 10),
           });
         }
@@ -67,7 +69,22 @@ export default function CompanySetupPage() {
         body: JSON.stringify(body),
       });
       const data = await response.json().catch(() => ({}));
-      setMessage(response.ok ? "Company saved" : data.error ?? "Save failed");
+      if (!response.ok) {
+        setMessage(data.error ?? "Save failed");
+        return;
+      }
+
+      if (data.company) {
+        setCompany({
+          ...data.company,
+          openingCapital: String(data.company.openingCapital ?? ""),
+          defaultVatRate: String(data.company.defaultVatRate ?? ""),
+          fiscalYearStart: data.company.fiscalYearStart?.slice(0, 10),
+          bankAccounts: data.company.bankAccounts ?? company.bankAccounts ?? [],
+        });
+      }
+
+      setMessage("Company saved");
     } finally {
       setSubmitting(false);
     }
@@ -82,32 +99,32 @@ export default function CompanySetupPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <label className="grid gap-1 text-sm">
               <span className="font-medium text-zinc-700">Company name</span>
-              <input name="name" defaultValue={company.name} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
+              <input name="name" value={company.name} onChange={(event) => setCompany((current) => ({ ...current, name: event.target.value }))} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
             </label>
             <label className="grid gap-1 text-sm">
               <span className="font-medium text-zinc-700">CR number</span>
-              <input name="crNumber" defaultValue={company.crNumber} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
+              <input name="crNumber" value={company.crNumber} onChange={(event) => setCompany((current) => ({ ...current, crNumber: event.target.value }))} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
             </label>
             <label className="grid gap-1 text-sm">
               <span className="font-medium text-zinc-700">VAT number</span>
-              <input name="vatNumber" defaultValue={company.vatNumber} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
+              <input name="vatNumber" value={company.vatNumber} onChange={(event) => setCompany((current) => ({ ...current, vatNumber: event.target.value }))} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
             </label>
             <label className="grid gap-1 text-sm">
               <span className="font-medium text-zinc-700">Fiscal year start</span>
-              <input name="fiscalYearStart" type="date" defaultValue={company.fiscalYearStart} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
+              <input name="fiscalYearStart" type="date" value={company.fiscalYearStart} onChange={(event) => setCompany((current) => ({ ...current, fiscalYearStart: event.target.value }))} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
             </label>
             <label className="grid gap-1 text-sm">
               <span className="font-medium text-zinc-700">Opening capital</span>
-              <input name="openingCapital" type="number" defaultValue={company.openingCapital} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
+              <input name="openingCapital" type="number" value={company.openingCapital} onChange={(event) => setCompany((current) => ({ ...current, openingCapital: event.target.value }))} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
             </label>
             <label className="grid gap-1 text-sm">
               <span className="font-medium text-zinc-700">Default VAT rate</span>
-              <input name="defaultVatRate" type="number" defaultValue={company.defaultVatRate} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
+              <input name="defaultVatRate" type="number" value={company.defaultVatRate} onChange={(event) => setCompany((current) => ({ ...current, defaultVatRate: event.target.value }))} disabled={submitting} className="h-10 rounded-md border border-zinc-200 px-3 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
             </label>
           </div>
           <label className="grid gap-1 text-sm">
             <span className="font-medium text-zinc-700">Address</span>
-            <textarea name="address" defaultValue={company.address} disabled={submitting} className="min-h-24 rounded-md border border-zinc-200 px-3 py-2 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
+            <textarea name="address" value={company.address} onChange={(event) => setCompany((current) => ({ ...current, address: event.target.value }))} disabled={submitting} className="min-h-24 rounded-md border border-zinc-200 px-3 py-2 outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-zinc-100" />
           </label>
           <button type="submit" disabled={submitting} className="inline-flex w-fit items-center gap-2 rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-emerald-400">
             <Save className="h-4 w-4" aria-hidden="true" />
